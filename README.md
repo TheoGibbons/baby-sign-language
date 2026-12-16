@@ -5,12 +5,20 @@ its PostgreSQL database runs from this repository's Docker Compose project on th
 instance. The same Compose project also builds and runs the app, so the whole thing
 comes up locally with one command — that path is for local use only.
 
+## Use it
+
+[baby-sign-language.vercel.app](https://baby-sign-language.vercel.app/) — the app
+
+## Repo
+
+https://github.com/TheoGibbons/baby-sign-language
+
+## Deploying to LIVE
+
 > **Upgrading an existing checkout:** this project now reads `.env`, not
 > `.env.database`. Rename it once — `mv .env.database .env` — on the server and on any
 > development machine. The scripts stop with that instruction rather than starting
 > with different credentials.
-
-## Deploying to LIVE
 
 Production here means **the database only**. `scripts/deploy.sh` names the postgres
 service explicitly and never starts the app service. Traefik is not involved:
