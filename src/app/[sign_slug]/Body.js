@@ -252,7 +252,7 @@ export default function Body({signs, signSlug, synonyms}) {
                   </button>
                 </div>
                 <ProfileMenu
-                  addedList={addedList}
+                  changedList={addedList}
                   onListCreated={(list) => setLists((previousLists) => [...previousLists, list])}
                 />
 

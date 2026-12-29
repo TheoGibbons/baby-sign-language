@@ -5,7 +5,7 @@ import Link from "next/link";
 import {AuthProviderContext} from "@/app/components/AuthProvider";
 import {FiLogOut, FiPlus, FiUser} from "react-icons/fi";
 
-export default function ProfileMenu({onListCreated, addedList}) {
+export default function ProfileMenu({onListCreated, changedList}) {
   const {user, setUser} = useContext(AuthProviderContext);
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState([]);
@@ -39,14 +39,14 @@ export default function ProfileMenu({onListCreated, addedList}) {
     }
   }, [user]);
 
-  // A list created elsewhere on the page, which this menu hasn't fetched
+  // A list created or renamed elsewhere on the page, since this menu fetched its own
   useEffect(() => {
-    if (addedList) {
-      setLists((previousLists) => previousLists.some(list => list.id === addedList.id)
-        ? previousLists
-        : [...previousLists, addedList]);
+    if (changedList) {
+      setLists((previousLists) => previousLists.some(list => list.id === changedList.id)
+        ? previousLists.map(list => list.id === changedList.id ? changedList : list)
+        : [...previousLists, changedList]);
     }
-  }, [addedList]);
+  }, [changedList]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

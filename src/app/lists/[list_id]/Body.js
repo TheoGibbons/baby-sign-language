@@ -94,7 +94,7 @@ function Body({listId, signs}) {
             <LogoLink/>
             <Link href="/signs" className="text-link">All signs</Link>
             <div className="ml-auto">
-              <ProfileMenu/>
+              <ProfileMenu changedList={list}/>
             </div>
           </div>
 
