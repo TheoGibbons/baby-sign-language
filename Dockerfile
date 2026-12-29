@@ -2,7 +2,7 @@
 # image exists so the same application can be run locally next to the PostgreSQL
 # container, and optionally behind the shared Traefik proxy.
 
-FROM node:22-bookworm-slim AS base
+FROM node:24-bookworm-slim AS base
 # Prisma's query engine links against OpenSSL, which the slim image omits.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssl ca-certificates \
