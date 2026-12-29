@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build && npm run populate-db",
+    "build": "prisma generate && next build && npm run populate-db -- --skip-for-renovate",
     "start": "next start",
     "lint": "next lint",
     "populate-db": "node src/scripts/populate-db.js",

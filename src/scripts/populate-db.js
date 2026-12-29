@@ -7,6 +7,7 @@ const sharp = require('sharp');
 const {fileTypeFromFile} = require('file-type');
 const {timeRemainingCalc} = require(path.join(__dirname, '../utils/timeRemainingCalc.js'));
 const {createHash} = require('crypto');
+const {execFileSync} = require('child_process');
 
 
 const SIGN_INDEX_URL = "https://babysignlanguage.com/dictionary-letter/?letter=#";
@@ -366,7 +367,33 @@ const addToDatabase = async function (signUrls, batchSize = 10) {
   }
 };
 
+/**
+ * Whether the commit being built is one of Renovate's dependency updates.
+ * Vercel only sets the variable if the project exposes system variables, so git
+ * is asked too. If neither can say, the answer is no and the import runs.
+ */
+const isRenovateCommit = () => {
+  let author = process.env.VERCEL_GIT_COMMIT_AUTHOR_NAME;
+
+  if (!author) {
+    try {
+      author = execFileSync('git', ['log', '-1', '--format=%an'], {encoding: 'utf8'}).trim();
+    } catch {
+      return false;
+    }
+  }
+
+  return author === 'renovate[bot]';
+};
+
 async function main() {
+
+  // The build passes this flag. An update to a package says nothing new about
+  // the signs, so only a person's push is worth the 25 minutes this takes.
+  if (process.argv.includes('--skip-for-renovate') && isRenovateCommit()) {
+    console.log('Skipping the sign import: this commit is a Renovate update');
+    return;
+  }
 
   const start = Date.now();
 

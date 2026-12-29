@@ -259,6 +259,9 @@ npm run populate-db
 npm run export-sign-names
 ```
 
+Every Vercel build also runs `populate-db`, so a push refreshes the signs. Builds of
+Renovate's dependency updates skip it.
+
 `public/static/data/sign-names.json` can be supplied to an LLM to generate
 `public/static/data/sign-synonyms.json`; use only genuine synonyms mapped to exact
 canonical sign names.
