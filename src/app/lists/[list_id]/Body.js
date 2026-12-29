@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect, useState} from "react";
+import Link from "next/link";
 import LogoLink from "@/app/components/LogoLink";
 import {BiEdit, BiSolidTrash} from "react-icons/bi";
 import {useRouter} from "next/navigation";
@@ -89,7 +90,7 @@ function Body({listId, signs}) {
 
             <div className="flex items-center gap-2">
               <LogoLink/>
-              <a href="/signs" className="text-blue-600 dark:text-custom-blue-text hover:underline break-words">All signs</a>
+              <Link href="/signs" className="text-blue-600 dark:text-custom-blue-text hover:underline break-words">All signs</Link>
             </div>
 
             <h1 className="text-2xl">

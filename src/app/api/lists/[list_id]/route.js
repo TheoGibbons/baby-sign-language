@@ -44,8 +44,8 @@ const validation = async (userId, listId) => {
 
 // DELETE Request: Delete a list
 export async function DELETE(request, { params }) {
-  const userId = cookies().get('user_id')?.value;
-  const { list_id: listId } = params;
+  const userId = (await cookies()).get('user_id')?.value;
+  const { list_id: listId } = await params;
 
   // Validation
   const validationErrors = await validation(userId, listId);
@@ -72,8 +72,8 @@ export async function DELETE(request, { params }) {
 
 // GET Request: Get a list
 export async function GET(request, { params }) {
-  const userId = cookies().get('user_id')?.value;
-  const { list_id: listId } = params;
+  const userId = (await cookies()).get('user_id')?.value;
+  const { list_id: listId } = await params;
 
   // Validation
   const validationErrors = await validation(userId, listId);
@@ -101,8 +101,8 @@ export async function GET(request, { params }) {
 // PATCH Request: Update a list
 export async function PATCH(request, { params }) {
   const { name } = await request.json();
-  const userId = cookies().get('user_id')?.value;
-  const { list_id: listId } = params;
+  const userId = (await cookies()).get('user_id')?.value;
+  const { list_id: listId } = await params;
 
   // Validation
   const validationErrors = await validationPatch(userId, listId, name);

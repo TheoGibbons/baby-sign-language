@@ -38,7 +38,7 @@ export async function POST(request) {
   try {
     // Get the post data from the request body
     const { listName } = await request.json();
-    const userId = cookies().get('user_id')?.value;
+    const userId = (await cookies()).get('user_id')?.value;
 
     // Validation
     const validationErrors = await validateCreateListRequest(userId, listName);

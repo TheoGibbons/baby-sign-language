@@ -1,5 +1,7 @@
 import Body from "./Body";
 
-export default function InstantLogin({params}) {
-  return <Body username={params.username} listId={params.list_id}/>;
+export default async function InstantLogin({params}) {
+  const {username, list_id: listId} = await params;
+
+  return <Body username={username} listId={listId}/>;
 }

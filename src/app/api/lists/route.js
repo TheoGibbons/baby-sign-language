@@ -24,7 +24,7 @@ const validation = async (userId) => {
 export async function GET() {
 
   // Get the user ID from the cookies
-  const userId = cookies().get('user_id')?.value;
+  const userId = (await cookies()).get('user_id')?.value;
 
   if(!userId) {
     // No user is logged in

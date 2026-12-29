@@ -42,8 +42,8 @@ const validation = async (userId, listId, signId) => {
 
 // DELETE Request: Remove a sign from a list
 export async function DELETE(request, { params }) {
-  const userId = cookies().get('user_id')?.value;
-  const { list_id: listId, sign_id: signId } = params;
+  const userId = (await cookies()).get('user_id')?.value;
+  const { list_id: listId, sign_id: signId } = await params;
 
   // Validation
   const validationErrors = await validation(userId, listId, signId);
@@ -75,8 +75,8 @@ export async function DELETE(request, { params }) {
 
 // POST Request: Add a sign to a list
 export async function POST(request, { params }) {
-  const userId = cookies().get('user_id')?.value;
-  const { list_id: listId, sign_id: signId } = params;
+  const userId = (await cookies()).get('user_id')?.value;
+  const { list_id: listId, sign_id: signId } = await params;
 
   // Validation
   const validationErrors = await validation(userId, listId, signId);

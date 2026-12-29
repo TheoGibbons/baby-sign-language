@@ -16,23 +16,30 @@
   "dependencies": {
     "@prisma/client": "^5.21.1",
     "dotenv": "^16.4.5",
-    "file-type": "^16.5.3",
-    "jsdom": "^25.0.1",
-    "next": "14.2.13",
+    "file-type": "^22.4.0",
+    "jsdom": "^31.3.0",
+    "next": "15.5.31",
     "next-pwa": "^5.6.0",
     "pg": "^8.13.0",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-icons": "^5.3.0",
-    "sharp": "^0.33.5",
-    "uuid": "^10.0.0",
-    "workbox-webpack-plugin": "^7.3.0"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "eslint": "^8",
-    "eslint-config-next": "14.2.13",
-    "postcss": "^8",
+    "eslint-config-next": "15.5.31",
+    "postcss": "^8.5.23",
     "prisma": "^5.21.1",
     "tailwindcss": "^3.4.1"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss",
+      "sharp": "$sharp"
+    },
+    "next-pwa": {
+      "serialize-javascript": "^7.1.3"
+    }
   }
 }

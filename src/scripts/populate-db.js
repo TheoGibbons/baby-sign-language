@@ -4,7 +4,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
-const {fromFile} = require('file-type');
+const {fileTypeFromFile} = require('file-type');
 const {timeRemainingCalc} = require(path.join(__dirname, '../utils/timeRemainingCalc.js'));
 const {createHash} = require('crypto');
 
@@ -126,7 +126,7 @@ const createOrGetFileFromUrl = async function (url) {
   // Get file metadata
   const {size} = fs.statSync(localPathNoExt);
   const {width, height} = await sharp(localPathNoExt).metadata();
-  const {ext, mime} = await fromFile(localPathNoExt);
+  const {ext, mime} = await fileTypeFromFile(localPathNoExt);
 
   const localPathWithExt = `${localPathNoExt}.${ext}`;
 
