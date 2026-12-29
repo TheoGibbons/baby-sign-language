@@ -3,16 +3,16 @@
 import {useContext, useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import {AuthProviderContext} from "@/app/components/AuthProvider";
-import {AiOutlineSave} from "react-icons/ai";
-import {CiLogout, CiUser} from "react-icons/ci";
+import {FiLogOut, FiPlus, FiUser} from "react-icons/fi";
 
-export default function ProfileMenu({onListCreated}) {
+export default function ProfileMenu({onListCreated, addedList}) {
   const {user, setUser} = useContext(AuthProviderContext);
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState([]);
   const [listsLoading, setListsLoading] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
   const menuRef = useRef(null);
+  const openedByHover = useRef(false);
 
   const refreshLists = () => {
     setListsLoading(true);
@@ -39,6 +39,15 @@ export default function ProfileMenu({onListCreated}) {
     }
   }, [user]);
 
+  // A list created elsewhere on the page, which this menu hasn't fetched
+  useEffect(() => {
+    if (addedList) {
+      setLists((previousLists) => previousLists.some(list => list.id === addedList.id)
+        ? previousLists
+        : [...previousLists, addedList]);
+    }
+  }, [addedList]);
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -49,6 +58,21 @@ export default function ProfileMenu({onListCreated}) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Only a mouse can hover. A tap also fires these events, and would open the
+  // menu just before its own click closed it again.
+  const openOnHover = (event) => {
+    if (event.pointerType === "mouse" && !open) {
+      openedByHover.current = true;
+      setOpen(true);
+    }
+  };
+
+  // The click that follows a hover keeps the menu open; the next one closes it
+  const toggleOpen = () => {
+    setOpen(openedByHover.current || !open);
+    openedByHover.current = false;
+  };
 
   const attemptToLogUserIn = (event) => {
     event.preventDefault();
@@ -111,84 +135,76 @@ export default function ProfileMenu({onListCreated}) {
   };
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative shrink-0" ref={menuRef}>
       <button
         type="button"
-        className="h-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 border"
-        onMouseEnter={() => setOpen(true)}
-        onClick={() => setOpen(!open)}
+        className="btn btn-quiet btn-icon"
+        onPointerEnter={openOnHover}
+        onClick={toggleOpen}
         aria-label="Profile"
+        aria-expanded={open}
       >
-        <CiUser/>
+        <FiUser size={20}/>
       </button>
       {open && (
         user ? (
-          <div className="absolute top-full right-0 z-20 w-80 mt-2 p-4 bg-white dark:bg-gray-900 border rounded-lg shadow-lg">
-            <div className="mb-4 font-semibold text-gray-700 dark:text-white flex justify-between">
-              Lists <small className="text-gray-400">{user.username}</small>
+          <div className="menu right-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-xl font-bold">Lists</span>
+              <span className="min-w-0 truncate text-muted">{user.username}</span>
             </div>
-            {listsLoading ? (
-              <div className="mb-2 text-gray-600 dark:text-gray-300" role="status">
-                Loading lists...
-              </div>
-            ) : lists.length ? (
-              lists.map((list) => (
-                <Link
-                  key={list.id}
-                  href={`/lists/${encodeURIComponent(list.id)}`}
-                  className="block mb-2 p-2 bg-gray-50 dark:bg-gray-900 border rounded text-blue-600 hover:underline dark:text-custom-blue-text"
-                  onClick={() => setOpen(false)}
-                >
-                  {list.name}
-                </Link>
-              ))
-            ) : (
-              <div className="mb-2 text-gray-600 dark:text-gray-300">No lists yet</div>
-            )}
+            <div className="mt-2">
+              {listsLoading ? (
+                <div className="menu-row text-muted" role="status">
+                  Loading lists...
+                </div>
+              ) : lists.length ? (
+                lists.map((list) => (
+                  <Link
+                    key={list.id}
+                    href={`/lists/${encodeURIComponent(list.id)}`}
+                    className="menu-row leading-tight underline-offset-4 hover:underline"
+                    onClick={() => setOpen(false)}
+                  >
+                    {list.name}
+                  </Link>
+                ))
+              ) : (
+                <div className="menu-row text-muted">No lists yet</div>
+              )}
+            </div>
 
-            <hr className="mt-5"/>
-
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={promptToCreateList}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 flex items-center gap-2"
-              >
-                Create New List
-                <AiOutlineSave/>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button type="button" onClick={promptToCreateList} className="btn grow">
+                <FiPlus size={20}/>
+                Create new list
               </button>
-              <form onSubmit={logout}>
-                <button className="px-4 py-2 bg-red-400 text-white rounded-lg hover:bg-red-600 flex items-center gap-2">
-                  Logout
-                  <CiLogout/>
+              <form onSubmit={logout} className="flex grow">
+                <button className="btn btn-quiet grow">
+                  <FiLogOut size={18}/>
+                  Log out
                 </button>
               </form>
             </div>
           </div>
         ) : (
-          <div className="absolute top-full right-0 z-20 w-64 mt-2 p-4 bg-white dark:bg-gray-900 border rounded-lg shadow-lg">
-            <form onSubmit={attemptToLogUserIn} className="space-y-2">
-              <div>
-                <label htmlFor="profile-username" className="block text-sm font-medium">
-                  Login:
-                </label>
-                <input
-                  type="text"
-                  id="profile-username"
-                  placeholder="Username"
-                  required
-                  disabled={loggingIn}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800"
-                />
-              </div>
+          <div className="menu right-0">
+            <form onSubmit={attemptToLogUserIn} className="space-y-3">
+              <label htmlFor="profile-username" className="block text-xl font-bold">
+                Log in
+              </label>
+              <input
+                type="text"
+                id="profile-username"
+                placeholder="Username"
+                required
+                disabled={loggingIn}
+                className="field"
+              />
               {loggingIn ? (
-                <div className="text-center" role="status">Logging in...</div>
+                <div className="flex min-h-11 items-center justify-center text-muted" role="status">Logging in...</div>
               ) : (
-                <input
-                  type="submit"
-                  value="Login"
-                  className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 cursor-pointer"
-                />
+                <input type="submit" value="Log in" className="btn w-full"/>
               )}
             </form>
           </div>

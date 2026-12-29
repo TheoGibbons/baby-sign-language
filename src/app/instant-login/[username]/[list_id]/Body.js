@@ -39,7 +39,7 @@ export default function Body({username, listId}) {
   }, [listId, router, username, setUser]);
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="shell py-10 text-xl" role="status">
       {error || "Logging in..."}
     </div>
   );

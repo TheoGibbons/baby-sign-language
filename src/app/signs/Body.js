@@ -6,18 +6,16 @@ import ProfileMenu from "@/app/components/ProfileMenu";
 
 function Body({signs}) {
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      <div className="flex justify-between items-center mb-4">
-
-        <LogoLink/>
-
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl">
-            All Signs
-          </h1>
+    <div className="shell pb-16 pt-4 sm:pt-6">
+      {/* Equal outer columns keep the title centred on the page */}
+      <div className="mb-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:mb-6">
+        <div className="justify-self-start">
+          <LogoLink/>
+        </div>
+        <h1 className="page-title">All signs</h1>
+        <div className="justify-self-end">
           <ProfileMenu/>
         </div>
-
       </div>
 
       <SignGrid showSigns={signs}/>

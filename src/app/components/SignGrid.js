@@ -2,7 +2,7 @@
 
 import {useEffect, useState} from "react";
 import SignView from "./SignView";
-import {FiEyeOff, FiFileText, FiGrid, FiImage} from "react-icons/fi";
+import {FiFilm, FiGrid, FiImage, FiList, FiUser, FiYoutube} from "react-icons/fi";
 import views, {
   FULL_FULL_WIDTH,
   FULL_GRID,
@@ -10,14 +10,16 @@ import views, {
   FULL_NO_TEXT,
   FULL_YOUTUBE,
   HALF_YOUTUBE,
+  viewLabels,
 } from "@/app/components/views";
-import {FaYoutube} from "react-icons/fa6";
-import {LiaYoutubeSquare} from "react-icons/lia";
 
 function SignGrid({showSigns}) {
 
   const [filter, setFilter] = useState(null);
-  const [view, setView] = useState(localStorage.getItem('listView') || FULL_GRID);
+  const [view, setView] = useState(() => {
+    const savedView = localStorage.getItem('listView');
+    return views.includes(savedView) ? savedView : FULL_GRID;
+  });
 
   useEffect(() => {
 
@@ -26,7 +28,7 @@ function SignGrid({showSigns}) {
   }, [view]);
 
   const cycleView = (direction = 1) => {
-    setView((prevView) => views[(views.indexOf(prevView) + direction) % views.length]);
+    setView((prevView) => views[(views.indexOf(prevView) + direction + views.length) % views.length]);
   }
 
   // Filter the listSigns based on the filter
@@ -39,13 +41,16 @@ function SignGrid({showSigns}) {
 
   return (
     <div>
-      <div className="flex justify-between mb-4 gap-8">
+      <div className="mb-6 flex gap-3">
         <input type="text"
-               className="flex-grow px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800"
+               className="field"
                placeholder="Filter"
+               aria-label="Filter signs by name"
                onChange={e => setFilter(e.target.value)}
         />
-        <button className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+        <button className="btn"
+                aria-label={`Change view, currently ${viewLabels[view]}`}
+                title="Click for the next view, right-click for the previous one"
                 onClick={e => {
                   e.preventDefault();
                   cycleView(1);
@@ -55,31 +60,34 @@ function SignGrid({showSigns}) {
                   cycleView(-1);
                 }}
         >
-          {view === FULL_FULL_WIDTH && <FiImage/>}
-          {view === FULL_GRID && <FiGrid/>}
-          {view === FULL_NO_IMAGE && <FiEyeOff/>}
-          {view === FULL_NO_TEXT && <FiFileText/>}
-          {view === FULL_YOUTUBE && <FaYoutube/>}
-          {view === HALF_YOUTUBE && <LiaYoutubeSquare/>}
+          {view === FULL_FULL_WIDTH && <FiImage size={20}/>}
+          {view === FULL_GRID && <FiGrid size={20}/>}
+          {view === FULL_NO_IMAGE && <FiList size={20}/>}
+          {view === FULL_NO_TEXT && <FiUser size={20}/>}
+          {view === FULL_YOUTUBE && <FiYoutube size={20}/>}
+          {view === HALF_YOUTUBE && <FiFilm size={20}/>}
+          <span className="hidden sm:inline">{viewLabels[view]}</span>
         </button>
       </div>
 
       <div
         className={
           [FULL_GRID].indexOf(view) !== -1
-            ? "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
+            ? "grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8"
             :
             [HALF_YOUTUBE].indexOf(view) !== -1
-              ? "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2"
-              : "space-y-4"
+              ? "grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6"
+              : [FULL_NO_IMAGE].indexOf(view) !== -1
+                ? "space-y-2"
+                : "space-y-4 lg:space-y-6"
         }
       >
         {showSigns.length > 30 && [FULL_YOUTUBE, HALF_YOUTUBE].indexOf(view) !== -1 ?
-          <div className="text-gray-500">Too many signs to view Youtube&apos;s</div> : (
+          <div className="col-span-full py-10 text-xl text-muted">Too many signs to view Youtube&apos;s</div> : (
             showSigns.length ? (
               showSigns.map(sign => <SignView key={sign.id} sign={sign} view={view}/>)
             ) : (
-              <div className="text-gray-500">No signs in this list.</div>
+              <div className="col-span-full py-10 text-xl text-muted">No signs in this list.</div>
             )
           )
         }

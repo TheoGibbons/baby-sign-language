@@ -8,9 +8,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        'custom-blue-text': '#47a8ff',
+        // Defined in src/app/globals.css
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        line: "var(--line)",
       },
     },
   },

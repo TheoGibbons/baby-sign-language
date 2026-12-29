@@ -2,26 +2,226 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Colour works in two scopes.
+ *
+ * The page itself is white (or near-black in dark mode). Pictures sit on flat
+ * "tones", one per first letter - see src/utils/signTone.js. The illustrations
+ * are transparent PNGs whose movement arrows are black, so a tone always has to
+ * be light enough for black to read on it, in dark mode too. That is why
+ * .on-tone pins the ink to a dark value instead of following the theme.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  --page: #ffffff;
+  --page-ink: #17120f;
+  --page-muted: #62574f;
+  --page-line: #d9d4cf;
+  --page-field: #f3f2f1;
+  --page-danger: #b3261e;
+
+  --tone-sky: #8ccbf2;
+  --tone-butter: #ffd34e;
+  --tone-pink: #f9a8c4;
+  --tone-aqua: #86d9d0;
+  --tone-lilac: #c2b4f3;
+  --tone-none: #dedad6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #14110f;
+    --page-ink: #f5efe9;
+    --page-muted: #b8ada4;
+    --page-line: #453d37;
+    --page-field: #26211d;
+    --page-danger: #ff9d94;
+
+    --tone-sky: #6fafd8;
+    --tone-butter: #e0b23c;
+    --tone-pink: #de8ba9;
+    --tone-aqua: #62b9b0;
+    --tone-lilac: #a294da;
+    --tone-none: #a89e96;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+/* Components read these; each scope decides what they resolve to. */
+:root,
+.menu {
+  --ink: var(--page-ink);
+  --on-ink: var(--page);
+  --muted: var(--page-muted);
+  --line: var(--page-line);
+  --field: var(--page-field);
 }
 
-@layer utilities {
-  .text-balance {
+.on-tone {
+  --ink: #17120f;
+  --on-ink: #ffffff;
+  --muted: #3b302a;
+  --line: rgb(23 18 15 / 0.45);
+  --field: color-mix(in srgb, #ffffff 82%, var(--tone));
+  background-color: var(--tone);
+  color: var(--ink);
+}
+
+.tone-none { --tone: var(--tone-none); }
+.tone-sky { --tone: var(--tone-sky); }
+.tone-butter { --tone: var(--tone-butter); }
+.tone-pink { --tone: var(--tone-pink); }
+.tone-aqua { --tone: var(--tone-aqua); }
+.tone-lilac { --tone: var(--tone-lilac); }
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-andika), "Trebuchet MS", Verdana, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  h1, h2 {
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[77.5rem] px-5 sm:px-8;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-5 font-bold leading-none;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+
+  .btn:hover {
+    background: color-mix(in srgb, var(--ink) 82%, var(--on-ink));
+  }
+
+  .btn-quiet {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .btn-quiet:hover {
+    background: transparent;
+    border-color: var(--ink);
+  }
+
+  .btn-danger {
+    color: var(--page-danger);
+  }
+
+  .btn-danger:hover {
+    border-color: var(--page-danger);
+  }
+
+  .btn-icon {
+    @apply w-11 px-0;
+  }
+
+  .field {
+    @apply min-h-11 w-full min-w-0 rounded-full border-2 px-5 text-base;
+    background: var(--field);
+    border-color: transparent;
+    color: var(--ink);
+  }
+
+  .field:hover {
+    border-color: var(--line);
+  }
+
+  .field:disabled {
+    opacity: 0.6;
+  }
+
+  .text-link {
+    @apply font-bold underline decoration-2 underline-offset-4;
+    text-decoration-color: var(--line);
+  }
+
+  .text-link:hover {
+    text-decoration-color: var(--ink);
+  }
+
+  .menu {
+    @apply absolute top-full z-20 mt-2 rounded-[1.25rem] border p-5 text-left;
+    width: min(21rem, calc(100vw - 2.5rem));
+    background: var(--page);
+    border-color: var(--line);
+    color: var(--ink);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.22);
+  }
+
+  .menu-row {
+    @apply flex min-h-11 items-center justify-between gap-3 border-b py-2;
+    border-color: var(--line);
+  }
+
+  /* A flat colour field that a cut-out figure stands on. */
+  .panel {
+    @apply overflow-hidden rounded-[1.25rem];
+  }
+
+  .sign-link {
+    @apply block rounded-[1.25rem];
+  }
+
+  .sign-link:hover .panel {
+    outline: 3px solid var(--page-ink);
+    outline-offset: 3px;
+  }
+
+  /* The drawings are cropped at the waist with about 2% of space below; push
+     that off the edge so the figure stands on it rather than floating. */
+  .figure {
+    @apply h-auto max-w-full;
+    margin-bottom: -4%;
+  }
+
+  .page-title {
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+  }
+
+  /* Set as large as its longest word allows: --longest is a letter count. */
+  .sign-title-box {
+    container-type: inline-size;
+  }
+
+  .sign-title {
+    font-size: clamp(2.5rem, calc(150cqi / var(--longest)), 7rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  .tone-shift {
+    transition: background-color 0.35s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-shift {
+    transition: none;
   }
 }

@@ -7,6 +7,6 @@ export function YouTubeEmbed({url, title}) {
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     referrerPolicy="strict-origin-when-cross-origin"
     allowFullScreen
-    className="w-full aspect-video"
+    className="block w-full aspect-video rounded-[0.875rem]"
   ></iframe>
 }

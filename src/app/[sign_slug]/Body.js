@@ -5,15 +5,13 @@ import Image from 'next/image'
 import {AuthProviderContext} from "@/app/components/AuthProvider";
 import Link from "next/link";
 import LogoLink from "@/app/components/LogoLink";
-import {CiLogout, CiSearch} from "react-icons/ci";
-import {AiOutlineSave} from "react-icons/ai";
-import {FiMinus} from "react-icons/fi";
-import {IoAdd} from "react-icons/io5";
+import {FiLogOut, FiMinus, FiPlus, FiSearch} from "react-icons/fi";
 import {YouTubeEmbed} from "@/components/YouTubeEmbed";
 import {useRouter} from "next/navigation";
 import SignView from "@/app/components/SignView";
 import {searchForSign} from "@/utils/searchForSign";
 import ProfileMenu from "@/app/components/ProfileMenu";
+import {longestWordLength, signToneClass} from "@/utils/signTone";
 
 const listContainsSign = (list, sign) => !!list.signs.find(s => s === sign.id);
 
@@ -45,6 +43,7 @@ export default function Body({signs, signSlug, synonyms}) {
   const [signNotFound, setSignNotFound] = useState(false);
   const [lists, setLists] = useState([]);
   const [listsLoading, setListsLoading] = useState(false);
+  const [addedList, setAddedList] = useState(null);
   const [loggingIn, setLoggingIn] = useState(false);
   const lastSignSlug = useRef();
   const router = useRouter();
@@ -81,6 +80,7 @@ export default function Body({signs, signSlug, synonyms}) {
     const mySign = searchForSign(event.target.value, signs, synonyms);
     if (mySign && mySign.id !== sign?.id) {
       setSign(mySign);
+      setSignNotFound(false);
     }
   };
 
@@ -141,6 +141,7 @@ export default function Body({signs, signSlug, synonyms}) {
 
         if (r?.success) {
           setLists((prevItems) => [...prevItems, r.list]);
+          setAddedList(r.list);
           onSuccess?.();
         } else {
           alert('List creation failed');
@@ -219,215 +220,213 @@ export default function Body({signs, signSlug, synonyms}) {
     };
   }, []);
 
+  const shownSign = signNotFound ? null : sign;
+
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      {signs && (
-        <>
-          <div className="flex items-center mb-4 gap-2">
+    <div className="pb-16">
+      {/* The colour field: search, name and picture, running to the screen edges */}
+      <div className={`on-tone tone-shift ${shownSign ? signToneClass(shownSign) : 'tone-none'}`}>
+        <div className="shell pt-4 sm:pt-6">
+          {signs && (
+            <>
+              <div className="flex items-center gap-3">
 
-            <LogoLink href="/signs"/>
+                <LogoLink href="/signs" label="All signs"/>
 
-            <label htmlFor="search" className="sr-only">
-              Search:
-            </label>
-            <div className="flex grow">
-              <input
-                list="signs-datalist"
-                id="search"
-                onChange={searchOnChange}
-                className="flex-grow px-4 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-900"
-                placeholder="Search signs..."
-              />
-              <button
-                className="px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 border rounded-r-lg"
-              >
-                <CiSearch/>
-              </button>
-            </div>
-            <ProfileMenu
-              onListCreated={(list) => setLists((previousLists) => [...previousLists, list])}
-            />
+                <label htmlFor="search" className="sr-only">
+                  Search:
+                </label>
+                <div className="relative min-w-0 grow">
+                  <input
+                    list="signs-datalist"
+                    id="search"
+                    onChange={searchOnChange}
+                    className="field pr-14"
+                    placeholder="Search signs..."
+                  />
+                  <button
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-full"
+                    aria-label="Search"
+                  >
+                    <FiSearch size={20}/>
+                  </button>
+                </div>
+                <ProfileMenu
+                  addedList={addedList}
+                  onListCreated={(list) => setLists((previousLists) => [...previousLists, list])}
+                />
 
-          </div>
+              </div>
 
-          <datalist id="signs-datalist">
-            {signs.map((thisSign) => (
-              <option value={thisSign.name} key={thisSign.id}/>
-            ))}
-          </datalist>
-        </>
-      )}
+              <datalist id="signs-datalist">
+                {signs.map((thisSign) => (
+                  <option value={thisSign.name} key={thisSign.id}/>
+                ))}
+              </datalist>
+            </>
+          )}
 
-      {signNotFound ? (
-        <div className="mt-6 text-lg font-semibold">Sign not found</div>
-      ) : (
-        sign && (
-          <div className="mt-6 relative">
+          {signNotFound ? (
+            <h1 className="page-title py-16">Sign not found</h1>
+          ) : (
+            sign && (
+              <div className="grid gap-x-12 pt-8 lg:grid-cols-[5fr_7fr] lg:pt-10">
 
-            <div className="absolute right-0" ref={menuRef}>
-            <span className="relative group">
-              <button className="ml-2 px-4 py-2 text-white bg-blue-400 rounded-tr-lg hover:bg-blue-600 text-2xl"
-                      onClick={() => setMenuOpen(!menuOpen)}
-              >
-                +
-              </button>
-              {menuOpen && (
-                user ? (
-                  <>
-                    <div
-                      className="absolute top-full right-0 w-80 mt-2 p-4 bg-white dark:bg-gray-900 border rounded-lg shadow-lg">
-                      <div className="mb-4 text-gray-700 dark:text-white">
-                        Add <strong>{sign?.name}</strong> to one of your lists.
-                      </div>
-                      {listsLoading ? (
-                        <div className="mb-2 text-gray-600 dark:text-gray-300" role="status">
-                          Loading lists...
-                        </div>
-                      ) : (
-                        lists.map((list) => (
-                          <div key={list.id}
-                               className="flex justify-between mb-2 bg-gray-50 dark:bg-gray-900 border rounded items-stretch">
+                <div className="relative z-10 min-w-0 self-center lg:pb-12">
+                  <div className="sign-title-box">
+                    <h1 className="sign-title" style={{'--longest': longestWordLength(sign.name)}}>{sign.name}</h1>
+                  </div>
 
-                            <Link href={`/lists/${encodeURIComponent(list.id)}`}
-                                  className="text-blue-600 hover:underline m-2 dark:text-custom-blue-text">
-                              {list.name}
-                            </Link>
-
-                            <div className="">
-                              {listContainsSign(list, sign) ? (
-                                <button
-                                  onClick={() => toggleSignInList(list.id, sign.id, false)}
-                                  className="text-white hover:bg-red-700 bg-red-500 h-full px-4 rounded-r"
-                                  title={`Remove "${sign.name}" from "${list.name}"`}
-                                >
-                                  <FiMinus size={20}/>
-                                </button>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-5">
+                    <div className="relative" ref={menuRef}>
+                      <button className="btn px-4 sm:px-5"
+                              onClick={() => setMenuOpen(!menuOpen)}
+                              aria-expanded={menuOpen}
+                      >
+                        <FiPlus size={20}/>
+                        Add to list
+                      </button>
+                      {menuOpen && (
+                        user ? (
+                          <div className="menu left-0">
+                            <div className="leading-snug">
+                              Add <strong>{sign?.name}</strong> to one of your lists.
+                            </div>
+                            <div className="mt-2">
+                              {listsLoading ? (
+                                <div className="menu-row text-muted" role="status">
+                                  Loading lists...
+                                </div>
                               ) : (
-                                <button
-                                  onClick={() => toggleSignInList(list.id, sign.id, true)}
-                                  className="text-white hover:bg-green-700 bg-green-500 h-full px-4 rounded-r"
-                                  title={`Add "${sign.name}" to "${list.name}"`}
-                                >
-                                  <IoAdd size={20}/>
-                                </button>
+                                lists.map((list) => (
+                                  <div key={list.id} className="menu-row">
+
+                                    <Link href={`/lists/${encodeURIComponent(list.id)}`}
+                                          className="min-w-0 break-words leading-tight underline-offset-4 hover:underline">
+                                      {list.name}
+                                    </Link>
+
+                                    {listContainsSign(list, sign) ? (
+                                      <button
+                                        onClick={() => toggleSignInList(list.id, sign.id, false)}
+                                        className="btn btn-quiet btn-icon"
+                                        title={`Remove "${sign.name}" from "${list.name}"`}
+                                      >
+                                        <FiMinus size={20}/>
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => toggleSignInList(list.id, sign.id, true)}
+                                        className="btn btn-icon"
+                                        title={`Add "${sign.name}" to "${list.name}"`}
+                                      >
+                                        <FiPlus size={20}/>
+                                      </button>
+                                    )}
+
+                                  </div>
+                                ))
                               )}
                             </div>
 
+                            <form onSubmit={createNewList} className="mt-4 flex gap-2">
+                              <input
+                                placeholder="New list"
+                                aria-label="New list name"
+                                id="new-list"
+                                required
+                                className="field"
+                              />
+                              <button type="submit" className="btn">
+                                Create
+                              </button>
+                            </form>
+
+                            <form onSubmit={logout} className="mt-3">
+                              <button className="btn btn-quiet w-full">
+                                <FiLogOut size={18}/>
+                                Log out
+                              </button>
+                            </form>
                           </div>
-                        ))
+                        ) : (
+                          <div className="menu left-0">
+                            <form onSubmit={attemptToLogUserIn} className="space-y-3">
+                              <label htmlFor="username" className="block text-xl font-bold">
+                                Log in
+                              </label>
+                              <input
+                                type="text"
+                                id="username"
+                                placeholder="Username"
+                                required
+                                disabled={loggingIn}
+                                className="field"
+                              />
+                              {loggingIn ? (
+                                <div className="flex min-h-11 items-center justify-center text-muted" role="status">Logging in...</div>
+                              ) : (
+                                <input type="submit" value="Log in" className="btn w-full"/>
+                              )}
+                            </form>
+                          </div>
+                        )
                       )}
-
-                      <div className="mt-4">
-                        <form onSubmit={createNewList} className="flex">
-                          <input
-                            placeholder="New List"
-                            id="new-list"
-                            required
-                            className="w-full px-2 py-1 border rounded-l-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-800"
-                          />
-                          <button
-                            type="submit"
-                            className="px-4 py-2 bg-green-500 text-white rounded-r-lg hover:bg-green-600 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-blue-500 border-l-0"
-                          >
-                            <AiOutlineSave size={20}/>
-                          </button>
-                        </form>
-
-                      </div>
-
-                      <hr className="mt-5"/>
-
-                      <div className="mt-4">
-                        <form onSubmit={logout} className="flex justify-end">
-                          <button
-                            className="px-4 py-2 bg-red-400 text-white rounded-lg hover:bg-green-600 flex items-center gap-2">
-                            Logout
-                            <CiLogout/>
-                          </button>
-                        </form>
-                      </div>
                     </div>
-                  </>
-                ) : (
-                  <div
-                    className="absolute top-full right-0 w-64 mt-2 p-4 bg-white dark:bg-gray-900 border rounded-lg shadow-lg">
-                    <form onSubmit={attemptToLogUserIn} className="space-y-2">
-                      <div>
-                        <label htmlFor="username" className="block text-sm font-medium">
-                          Login:
-                        </label>
-                        <input
-                          type="text"
-                          id="username"
-                          placeholder="Username"
-                          required
-                          disabled={loggingIn}
-                          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800"
-                        />
-                      </div>
-                      {loggingIn ? (
-                        <div className="text-center" role="status">Logging in...</div>
-                      ) : (
-                        <input
-                          type="submit"
-                          value="Login"
-                          className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 cursor-pointer"
-                        />
-                      )}
-                    </form>
+
+                    <a href={sign.url} className="text-link text-base sm:text-[1.0625rem]" target="_blank">
+                      babysignlanguage.com
+                    </a>
                   </div>
-                )
-              )}
-            </span>
-            </div>
+                </div>
 
-            <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-900">
-              <div className="text-xl font-bold dark:text-white">{sign.name}</div>
-              <a href={sign.url} className="text-blue-600 dark:text-custom-blue-text hover:underline break-words"
-                 target="_blank">
-                {sign.url}
-              </a>
-            </div>
+                <div className="mt-6 flex min-h-48 items-end justify-center overflow-hidden lg:mt-0">
+                  {sign?.imageFile?.local_path ? (
+                    <Image
+                      key={sign.id}
+                      src={sign.imageFile.local_path}
+                      alt={sign?.name}
+                      width={700}
+                      height={420}
+                      priority={true}
+                      className="figure w-full max-w-[44rem]"
+                    />
+                  ) : (
+                    <div className="self-center">No image available</div>
+                  )}
+                </div>
 
-            <div className="rounded-lg">
-              <div className="my-4 dark:bg-gray-600 rounded-lg">
-                {sign?.imageFile?.local_path ? (
-                  <Image
-                    src={sign.imageFile.local_path}
-                    alt={sign?.name}
-                    width={500}
-                    height={500}
-                    className="w-full rounded-lg shadow-lg"
-                  />
-                ) : (
-                  <div className="text-gray-500">No image available</div>
-                )}
               </div>
-              <div className="p-4 border rounded-lg bg-gray-50 dark:bg-gray-900">
-                <div className="text-gray-600 dark:text-gray-200">{sign.description}</div>
-              </div>
-            </div>
+            )
+          )}
+        </div>
+      </div>
 
-            <div className="flex justify-center mt-10">
+      {shownSign && (
+        <div className="shell">
+          <div className="grid gap-x-12 gap-y-8 pt-8 lg:grid-cols-[5fr_7fr] lg:pt-12">
+            <div className="max-w-[60ch] space-y-4 text-lg lg:text-xl lg:leading-relaxed">
+              {sign.description?.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
+            <div>
               <YouTubeEmbed url={sign?.youtube_url} title={`YouTube ${sign?.name}`}/>
             </div>
-
-            {sign?.related && (
-              <div>
-                <h2 className="mt-10 text-2xl font-bold">Related Signs</h2>
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-                  {sign
-                    .related
-                    .map(relatedSignId => signs.find(sign => sign.id === relatedSignId))
-                    .map(relatedSign => (
-                      <SignView sign={relatedSign} key={relatedSign.id}/>
-                    ))}
-                </div>
-              </div>
-            )}
-
           </div>
-        )
+
+          {sign?.related && (
+            <div className="mt-14">
+              <h2 className="mb-5 text-3xl">Related signs</h2>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 lg:grid-cols-6">
+                {sign
+                  .related
+                  .map(relatedSignId => signs.find(sign => sign.id === relatedSignId))
+                  .map(relatedSign => (
+                    <SignView sign={relatedSign} key={relatedSign.id}/>
+                  ))}
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

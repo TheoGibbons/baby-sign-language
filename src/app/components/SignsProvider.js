@@ -73,7 +73,7 @@ export default function SignsProvider({component}) {
     // Pass the random sign to the client component for redirection
     return addPropsToComponent(component, {signs, synonyms});
   } else {
-    return "Loading signs...";
+    return <div className="shell py-10 text-xl text-muted" role="status">Loading signs...</div>;
   }
 
 }

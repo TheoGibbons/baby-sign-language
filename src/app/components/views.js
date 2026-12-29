@@ -15,3 +15,11 @@ const views = [
 ];
 
 export default views;
+export const viewLabels = {
+  [FULL_FULL_WIDTH]: "Large pictures",
+  [FULL_GRID]: "Grid",
+  [FULL_NO_IMAGE]: "Names only",
+  [FULL_NO_TEXT]: "Pictures only",
+  [FULL_YOUTUBE]: "Large videos",
+  [HALF_YOUTUBE]: "Small videos",
+};
